@@ -1,0 +1,33 @@
+{
+  "name": "LIWAMI - Jouer • Apprendre • Grandir",
+  "short_name": "LIWAMI",
+  "description": "Jeu éducatif pour enfants 3-6 ans : Animaux, Couleurs, Chiffres, Formes et plus !",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#C084FC",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "education",
+    "games",
+    "kids"
+  ],
+  "prefer_related_applications": false,
+  "scope": "./",
+  "id": "./"
+}
