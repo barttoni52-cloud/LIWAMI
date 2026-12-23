@@ -255,7 +255,6 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
   <div class="modal">
     <img class="mimg" src="mascot3.jpg" alt=""><h3 data-en="👶 New profile">👶 Nouveau profil</h3>
     <div class="avatar-grid" id="avatarGrid"></div>
-    <div style="display:flex;gap:8px;margin-bottom:12px"><button class="av-btn" id="lgF" style="flex:1;font-size:1em" onclick="setLang('fr')">🇫🇷 Français</button><button class="av-btn" id="lgE" style="flex:1;font-size:1em" onclick="setLang('en')">🇬🇧 English</button></div>
     <input class="name-input" id="nameInput" type="text" placeholder="Prénom de l'enfant" data-en-ph="Child's first name" maxlength="12">
     <div class="modal-btns">
       <button class="btn s" style="flex:1" onclick="closeModal()" data-en="Cancel">Annuler</button>
@@ -271,8 +270,9 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
     <div class="splash">
       <img src="mascot2.jpg" alt="Liwah et Wami">
       <h2 data-en="You are going to play with Liwah and Wami!">Tu vas jouer avec Liwah et Wami !</h2>
-      <p data-en="Tap the button to start 🔊">Touche le bouton pour commencer 🔊</p>
+      <p data-en="Tap the button to start">Touche le bouton pour commencer</p>
       <button class="btn-go" onclick="startSplash()" data-en="▶ PLAY">▶ JOUER</button>
+      <button class="btn s" style="margin-top:14px;font-size:.85em;padding:10px 20px" onclick="setLang(lang==='fr'?'en':'fr')" data-en="🇫🇷 Version française">🇬🇧 English version</button>
     </div>
   </div>
 
@@ -314,6 +314,7 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
       <button class="btn s" style="font-size:.8em;padding:9px 18px" onclick="showPage('scoresPage')" data-en="🏆 Scoreboard">🏆 Tableau des scores</button>
     </div>
     <div style="text-align:center;margin-top:8px"><button class="btn s" style="font-size:.8em;padding:9px 18px;background:linear-gradient(135deg,#9370DB,#B79CFF)" onclick="openRec()" data-en="🎙️ Record my voice">🎙️ Enregistrer ma voix</button></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn s" style="font-size:.8em;padding:9px 18px" onclick="setLang(lang==='fr'?'en':'fr')" data-en="🇫🇷 Version française">🇬🇧 English version</button></div>
   </div>
 
   <!-- ===== GAME ===== -->
@@ -496,7 +497,7 @@ var MBTN={colors:'mC',numbers:'mN',shapes:'mS',animals:'mA',fruits:'mF',letters:
 var MLBL={colors:['Couleurs','Colors'],numbers:['Chiffres','Numbers'],shapes:['Formes','Shapes'],animals:['Animaux','Animals'],fruits:['Fruits','Fruits'],letters:['Lettres','Letters'],objects:['Objets','Objects'],body:['Corps','Body'],transport:['Transports','Vehicles']};
 var MICON={colors:'🎨',numbers:'🔢',shapes:'⬛',animals:'🐘',fruits:'🍎',letters:'🔤',objects:'🪑',body:'🖐️',transport:'🚗'};
 var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-var lang='fr';try{lang=localStorage.getItem('liwami_lang')||'fr'}catch(e){}
+var lang='fr';
 var AVATARS=['🦁','🐼','🐨','🐯','🦊','🐸','🐧','🐳','🦄','🐻'];
 var TOTAL=10;
 
@@ -560,7 +561,7 @@ function renderProfiles(){
       chip.appendChild(del);
       chip.appendChild(avatar);
       chip.appendChild(name);
-      chip.onclick=function(){currentPlayer=p;if(p.lang&&p.lang!==lang)setLang(p.lang);else{renderProfiles();updatePlayerBadge()}};
+      chip.onclick=function(){currentPlayer=p;renderProfiles();updatePlayerBadge()};
       list.appendChild(chip);
     })(profiles[i],i);
   }
@@ -612,7 +613,7 @@ function updatePlayerBadge(){
 }
 
 /* ============ AUDIO ============ */
-function getCtx(){if(!aCtx){try{aCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return aCtx}
+function getCtx(){if(!aCtx){try{aCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(aCtx&&aCtx.state==='suspended'){try{aCtx.resume()}catch(e){}}return aCtx}
 
 function playS(t){
   if(!soundOn)return;
@@ -627,18 +628,28 @@ function playS(t){
   }catch(e){}
 }
 
+var MEL=[659.25,0,783.99,0,880,0,783.99,0,659.25,0,587.33,0,523.25,0,0,0,587.33,0,659.25,0,783.99,0,659.25,0,587.33,0,523.25,0,587.33,0,0,0];
+var BAS=[130.81,0,0,0,0,0,0,0,98,0,0,0,0,0,0,0,110,0,0,0,0,0,0,0,98,0,0,0,0,0,0,0];
+var mStep=0;
+function tone(c,f,vol,dur,type){
+  var o=c.createOscillator(),g=c.createGain(),n=c.currentTime;
+  o.type=type;o.frequency.value=f;o.connect(g);g.connect(c.destination);
+  g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+  o.start(n);o.stop(n+dur+0.05);
+}
 function playMusicNote(){
+  if(!soundOn)return;
   try{
     var c=getCtx();if(!c)return;
-    var notes=[523,587,659,698,784,880];
-    var note=notes[Math.floor(Math.random()*notes.length)];
-    var o=c.createOscillator(),g=c.createGain();
-    o.type='sine';o.connect(g);g.connect(c.destination);
-    var n=c.currentTime;
-    g.gain.setValueAtTime(0.06,n);g.gain.exponentialRampToValueAtTime(.001,n+.4);
-    o.frequency.value=note;o.start(n);o.stop(n+.4);
+    var i=mStep%MEL.length;mStep++;
+    if(MEL[i]){tone(c,MEL[i],0.07,0.9,'sine');tone(c,MEL[i]*2,0.012,0.5,'sine')}
+    if(BAS[i])tone(c,BAS[i],0.06,1.4,'triangle');
   }catch(e){}
 }
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(musicInterval){clearInterval(musicInterval);musicInterval=null}}
+  else if(musicOn&&!musicInterval){musicInterval=setInterval(playMusicNote,400)}
+});
 
 function toggleSound(){
   soundOn=!soundOn;
@@ -652,7 +663,7 @@ function toggleMusic(){
   var b=document.getElementById('musicBtn');
   if(musicOn){
     b.classList.add('music-on');b.textContent='🎵';
-    musicInterval=setInterval(playMusicNote,600);
+    musicInterval=setInterval(playMusicNote,400);
   } else {
     b.classList.remove('music-on');b.textContent='🎵';
     if(musicInterval){clearInterval(musicInterval);musicInterval=null}
@@ -743,7 +754,7 @@ function sayQ(it,noPre){
 }
 function nOpts(){return diff==='easy'?4:diff==='medium'?5:6}
 function grid(id,n){var c=$(id);c.innerHTML='';c.style.gridTemplateColumns=n>4?'repeat(3,1fr)':'repeat(2,1fr)';return c}
-function after(f){setTimeout(f,300)}
+function after(f){setTimeout(function(){if($('gPage').classList.contains('on'))f()},300)}
 function genQ(){
   if(mode==='colors')genColor();else if(mode==='numbers')genMath();else if(mode==='shapes')genShape();
   else if(mode==='letters')genLetters();else genEmoji(DS[mode],ZOPT[mode]);
@@ -1099,10 +1110,8 @@ function showVsWin(){
 var splashDone=false;
 function startSplash(){
   if(splashDone)return;splashDone=true;
-  var fin=false;
-  function go(){if(fin)return;fin=true;showPage('wPage');renderProfiles()}
-  setTimeout(go,7000);
-  speak(X('Salut ! Tu vas jouer avec Liwah et Wami !','Hi! You are going to play with Liwah and Wami!'),function(){setTimeout(go,500)},rkey('g','','welcome'));
+  showPage('wPage');renderProfiles();
+  if(!musicOn)toggleMusic();
 }
 
 /* ============ LANGUE ============ */
@@ -1113,13 +1122,7 @@ function applyLang(){
   $('langBtn').textContent=lang==='en'?'🇫🇷':'🇬🇧';
   var f=$('lgF');if(f){f.className='av-btn'+(lang==='fr'?' sel':'');$('lgE').className='av-btn'+(lang==='en'?' sel':'')}
 }
-function setLang(l){
-  lang=l;try{localStorage.setItem('liwami_lang',l)}catch(e){}
-  if(currentPlayer&&currentPlayer.lang!==l){currentPlayer.lang=l;saveData()}
-  voiceF=null;pickVoice();applyLang();renderProfiles();updatePlayerBadge();
-  if($('vPage').classList.contains('on'))renderVS();
-  if($('rPage').classList.contains('on'))renderRec();
-}
+function setLang(l){location.href=(l==='en'?'en.html':'index.html')}
 
 /* ============ MA VOIX (enregistrements) ============ */
 var REC={},rdb=null,curAudio=null,mr=null,chunks=[],recKey=null,rmode='g',RL=[];
