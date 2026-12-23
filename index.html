@@ -238,6 +238,7 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
 .rrow .t{flex:1;text-align:left}.rrow .ok{color:#32CD32}
 .rbt{border:none;border-radius:50%;width:38px;height:38px;font-size:1.1em;cursor:pointer;background:#f3f0ff}
 .rbt.rec{background:#FF6B6B;animation:pulse .8s infinite}
+.langbar{display:flex;gap:6px;justify-content:center;margin:0 0 12px}.langbar a{flex:1;max-width:160px;text-align:center;padding:9px 6px;border-radius:14px;background:#f3f0ff;color:#777;font-weight:700;font-size:.85em;text-decoration:none;border:2.5px solid transparent}.langbar a.on{background:linear-gradient(135deg,#FF1493,#00CED1);color:#fff}
 </style>
 </head>
 <body>
@@ -268,6 +269,7 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
   <!-- ===== SPLASH ===== -->
   <div id="sPage" class="page on">
     <div class="splash">
+      <div class="langbar"><a class="lb-fr" href="index.html">🇫🇷 Français</a><a class="lb-en" href="en.html">🇬🇧 English</a></div>
       <img src="mascot2.jpg" alt="Liwah et Wami">
       <h2 data-en="You are going to play with Liwah and Wami!">Tu vas jouer avec Liwah et Wami !</h2>
       <p data-en="Tap the button to start">Touche le bouton pour commencer</p>
@@ -278,6 +280,7 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
 
   <!-- ===== WELCOME ===== -->
   <div id="wPage" class="page">
+    <div class="langbar"><a class="lb-fr" href="index.html">🇫🇷 Français</a><a class="lb-en" href="en.html">🇬🇧 English</a></div>
     <img class="mascot" src="mascot3.jpg" alt="Liwah et Wami" onclick="hello()">
     <h1 style="position:absolute;left:-9999px">LIWAMI</h1>
     <p class="tagline" data-en="The learning game for clever kids ✨">Le jeu éducatif des enfants malins ✨</p>
@@ -314,7 +317,7 @@ body{font-family:'Fredoka',sans-serif;min-height:100vh;background:linear-gradien
       <button class="btn s" style="font-size:.8em;padding:9px 18px" onclick="showPage('scoresPage')" data-en="🏆 Scoreboard">🏆 Tableau des scores</button>
     </div>
     <div style="text-align:center;margin-top:8px"><button class="btn s" style="font-size:.8em;padding:9px 18px;background:linear-gradient(135deg,#9370DB,#B79CFF)" onclick="openRec()" data-en="🎙️ Record my voice">🎙️ Enregistrer ma voix</button></div>
-    <p class="tagline" style="margin-top:12px;font-size:.7em">Version 11</p>
+    <p class="tagline" style="margin-top:12px;font-size:.7em">Version 12</p>
     <div style="text-align:center;margin-top:8px"><button class="btn s" style="font-size:.8em;padding:9px 18px" onclick="setLang(lang==='fr'?'en':'fr')" data-en="🇫🇷 Version française">🇬🇧 English version</button></div>
   </div>
 
@@ -1117,6 +1120,7 @@ function startSplash(){
 
 /* ============ LANGUE ============ */
 function applyLang(){
+  document.querySelectorAll('.lb-fr').forEach(function(e){e.classList.toggle('on',lang==='fr')});document.querySelectorAll('.lb-en').forEach(function(e){e.classList.toggle('on',lang==='en')});
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-en]').forEach(function(e){if(!e.hasAttribute('data-fr'))e.setAttribute('data-fr',e.innerHTML);e.innerHTML=lang==='en'?e.getAttribute('data-en'):e.getAttribute('data-fr')});
   document.querySelectorAll('[data-en-ph]').forEach(function(e){if(!e.hasAttribute('data-fr-ph'))e.setAttribute('data-fr-ph',e.placeholder);e.placeholder=lang==='en'?e.getAttribute('data-en-ph'):e.getAttribute('data-fr-ph')});
