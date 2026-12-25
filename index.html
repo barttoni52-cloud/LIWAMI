@@ -642,8 +642,8 @@ function playMusicNote(){
   try{
     var c=getCtx();if(!c)return;
     var i=mStep%MEL.length;mStep++;
-    if(MEL[i]){tone(c,MEL[i],0.07,0.9,'sine');tone(c,MEL[i]*2,0.012,0.5,'sine')}
-    if(BAS[i])tone(c,BAS[i],0.06,1.4,'triangle');
+    if(MEL[i]){tone(c,MEL[i],0.22,0.9,'sine');tone(c,MEL[i]*2,0.04,0.5,'sine')}
+    if(BAS[i])tone(c,BAS[i],0.18,1.4,'triangle');
   }catch(e){}
 }
 document.addEventListener('visibilitychange',function(){
